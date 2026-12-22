@@ -76,22 +76,20 @@
 
   // ---------- Backend badge + model loading ----------
   async function checkBackend() {
+    const set = (text, cls) => {
+      if (el.statusText) el.statusText.textContent = text;
+      else if (el.status) el.status.textContent = text;
+      if (el.status) el.status.className = cls;
+    };
     try {
       const res = await fetch("/api/health");
       if (!res.ok) throw new Error();
       const h = await res.json();
-      el.chatMode.textContent = h.chat_mode === "ai" ? "AI + guidelines" : "Guidelines only";
-      if (!h.vision_ready) {
-        el.statusText.textContent = "Loading vision model…";
-        el.status.className = "status";
-        setTimeout(checkBackend, 3000);
-        return;
-      }
-      el.statusText.textContent = "API online";
-      el.status.className = "status ok";
+      if (el.chatMode) el.chatMode.textContent = h.chat_mode === "ai" ? "AI + guidelines" : "Guidelines only";
+      if (!h.vision_ready) { set("Loading vision model…", "status"); setTimeout(checkBackend, 3000); return; }
+      set("API online", "status ok");
     } catch {
-      el.statusText.textContent = "API offline";
-      el.status.className = "status down";
+      set("API offline", "status down");
     }
   }
 
